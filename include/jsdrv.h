@@ -92,11 +92,18 @@
  * starts with the character '!'.
  *
  * Topics with the following suffix characters have special meanings:
- * - '%': metadata request (value should be NULL)
- * - '$': metadata response
- * - '&': query request (value should be NULL)
- * - '?': query response
+ * - '$': metadata response.  Value is the JSON metadata string, which
+ *   the driver retains for the topic.
  * - '#': return code.  Value is i32 return code. 0=success.
+ * - '%': metadata request.  jsdrv_query("a/b/c%") returns the
+ *   metadata for "a/b/c".
+ * - '&': query request.  jsdrv_query("a/b/c&") is the same as
+ *   jsdrv_query("a/b/c").
+ * - '?': query response.  Reserved and not used by this driver.
+ *
+ * jsdrv_publish() only handles '$' and '#'.  The driver does not
+ * route requests, so a publish to a topic that ends with '%', '&'
+ * or '?' is a normal publish to a topic with that literal name.
  *
  * Note that the topic owner will respond to jsdrv_publish
  * operations with a return code to allow for fully synchronous operation.
@@ -157,10 +164,10 @@
 #define JSDRV_TOPIC_LENGTH_PER_LEVEL (8U)
 
 
-#define JSDRV_TOPIC_SUFFIX_METADATA_REQ   '%'       ///< Topic suffix for metadata requests (value NULL).
+#define JSDRV_TOPIC_SUFFIX_METADATA_REQ   '%'       ///< Topic suffix for metadata requests, only for jsdrv_query().
 #define JSDRV_TOPIC_SUFFIX_METADATA_RSP   '$'       ///< Topic suffix for metadata responses (value JSON).
-#define JSDRV_TOPIC_SUFFIX_QUERY_REQ      '&'       ///< Topic suffix for query requests (value NULL).
-#define JSDRV_TOPIC_SUFFIX_QUERY_RSP      '?'       ///< Topic suffix for query responses.
+#define JSDRV_TOPIC_SUFFIX_QUERY_REQ      '&'       ///< Topic suffix for query requests, optional and only for jsdrv_query().
+#define JSDRV_TOPIC_SUFFIX_QUERY_RSP      '?'       ///< Topic suffix for query responses (reserved, not used).
 #define JSDRV_TOPIC_SUFFIX_RETURN_CODE    '#'       ///< Topic suffix for return codes (value i32).
 
 /**
@@ -590,19 +597,19 @@ struct jsdrv_buffer_response_s {
 
 /// The subscriber flags for jsdrv_subscribe().
 enum jsdrv_subscribe_flag_e {
-    /// No flags (always 0).
+    /// No flags (always 0).  jsdrv_subscribe() treats 0 as (JSDRV_SFLAG_PUB | JSDRV_SFLAG_RETAIN).
     JSDRV_SFLAG_NONE = 0,
     /// Immediately forward retained PUB and/or METADATA, depending upon JSDRV_SFLAG_PUB and JSDRV_SFLAG_METADATA_RSP.
     JSDRV_SFLAG_RETAIN = (1 << 0),
     /// Receive normal topic publish.
     JSDRV_SFLAG_PUB = (1 << 1),
-    /// Subscribe to receive metadata requests like "$" and "a/b/$".
+    /// Reserved for metadata requests like "a/b/c%".  Has no effect: the driver never forwards requests.
     JSDRV_SFLAG_METADATA_REQ = (1 << 2),
-    /// Subscribe to receive metadata responses like "a/b/c$.
+    /// Subscribe to receive metadata responses like "a/b/c$".
     JSDRV_SFLAG_METADATA_RSP = (1 << 3),
-    /// Subscribe to receive query requests like "?" and "a/b/?".
+    /// Reserved for query requests like "a/b/c&".  Has no effect: the driver never forwards requests.
     JSDRV_SFLAG_QUERY_REQ = (1 << 4),
-    /// Subscribe to receive query responses like "a/b/c?".
+    /// Reserved for query responses like "a/b/c?".  Has no effect: jsdrv_query() returns the value directly.
     JSDRV_SFLAG_QUERY_RSP = (1 << 5),
     /// Subscribe to receive return code messages like "a/b/c#".
     JSDRV_SFLAG_RETURN_CODE = (1 << 6),

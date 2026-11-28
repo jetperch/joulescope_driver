@@ -40,6 +40,15 @@ This file contains the list of changes made to the Joulescope driver.
   members of ElementType, Field, ErrorCode, LogLevel and SubscribeFlags,
   which the documentation did not show.
 * Fixed the SubscribeFlags.PUB comment, which said the opposite.
+* Fixed Driver.subscribe with flags None, which raised TypeError.  None, 0
+  and an empty list now all give "pub_retain", and a list can mix int and
+  string flags.
+* Documented that jsdrv_subscribe and Driver.subscribe treat flags 0 as
+  PUB | RETAIN.
+* Corrected the jsdrv.h and SubscribeFlags documentation to match the
+  pubsub implementation.  JSDRV_SFLAG_METADATA_REQ, QUERY_REQ and QUERY_RSP
+  are reserved and have no effect.  Only jsdrv_query handles the '%' and
+  '&' topic suffixes, and '?' is unused.
 * Added the JS110 topic reference, doc/js110.json, generated from a JS110
   with `python -m pyjoulescope_driver metadata`.
 

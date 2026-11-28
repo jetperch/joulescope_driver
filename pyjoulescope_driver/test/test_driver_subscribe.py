@@ -145,6 +145,31 @@ class TestDriverSubscribe(unittest.TestCase):
         self.assertEqual(0, c1.count)
         self.assertEqual(1, c2.count)
 
+    def test_flags_default(self):
+        # None, 0 and [] all give PUB | RETAIN: retained value, then publishes
+        self._publish(100)
+        for value, flags in enumerate([None, 0, [], 'pub_retain', ['pub', 1]]):
+            with self.subTest(flags=flags):
+                c = Counter()
+                with self.d.subscribe(TOPIC, flags, c.on_pub):
+                    self.assertEqual(1, c.count)
+                    self._publish(value)  # a new value, since duplicates dedup
+                    self.assertEqual(2, c.count)
+
+    def test_flags_pub_only(self):
+        self._publish(100)
+        for value, flags in enumerate(['pub', 'PUB', 2, ['pub']]):
+            with self.subTest(flags=flags):
+                c = Counter()
+                with self.d.subscribe(TOPIC, flags, c.on_pub):
+                    self.assertEqual(0, c.count)
+                    self._publish(value)  # a new value, since duplicates dedup
+                    self.assertEqual(1, c.count)
+
+    def test_flags_invalid(self):
+        with self.assertRaises(KeyError):
+            self.d.subscribe(TOPIC, 'invalid', Counter().on_pub)
+
     def test_finalize_twice(self):
         self.d.finalize()
         self.d.finalize()

@@ -784,26 +784,31 @@ def log_level_c_to_py(lvl):
 class SubscribeFlags:
     """The available subscribe flags.
 
+    These match jsdrv_subscribe_flag_e in jsdrv.h.
     :meth:`Driver.subscribe` also accepts these as string mnemonics,
     such as "pub" and "pub_retain".
 
-    * NONE = 0: no flags.
-    * RETAIN = 1: immediately forward the retained values, with PUB, or the
-      retained metadata, with METADATA_RSP.
+    * NONE = 0: no flags.  :meth:`Driver.subscribe` treats 0 as
+      PUB | RETAIN, so a subscription always has at least one flag.
+    * RETAIN = 1: immediately forward the retained values, with PUB, and/or
+      the retained metadata, with METADATA_RSP.
     * PUB = 2: receive normal topic publishes.
-    * METADATA_REQ = 4: receive metadata requests like "a/b/%".
+    * METADATA_REQ = 4: reserved for metadata requests like "a/b/c%".
+      Has no effect: the driver never forwards requests.
     * METADATA_RSP = 8: receive metadata responses like "a/b/c$".
-    * QUERY_REQ = 16: receive query requests like "a/b/&".
-    * QUERY_RSP = 32: receive query responses like "a/b/c?".
+    * QUERY_REQ = 16: reserved for query requests like "a/b/c&".
+      Has no effect: the driver never forwards requests.
+    * QUERY_RSP = 32: reserved for query responses like "a/b/c?".
+      Has no effect: :meth:`Driver.query` returns the value directly.
     * RETURN_CODE = 64: receive return codes like "a/b/c#".
     """
-    NONE = 0                #: No flags (always 0).
-    RETAIN = (1 << 0)       #: Immediately forward retained PUB and/or METADATA, depending upon JSDRV_PUBSUB_SFLAG_PUB and JSDRV_PUBSUB_SFLAG_METADATA_RSP.
+    NONE = 0                #: No flags (always 0).  Driver.subscribe treats 0 as PUB | RETAIN.
+    RETAIN = (1 << 0)       #: Immediately forward retained PUB and/or METADATA, depending upon PUB and METADATA_RSP.
     PUB = (1 << 1)          #: Receive normal topic publish.
-    METADATA_REQ = (1 << 2) #: Subscribe to receive metadata requests like "%", "a/b/%", and "a/b/c%".
-    METADATA_RSP = (1 << 3) #: Subscribe to receive metadata responses like "a/b/c$.
-    QUERY_REQ = (1 << 4)    #: Subscribe to receive query requests like "&", "a/b/&", and "a/b/c&".
-    QUERY_RSP = (1 << 5)    #: Subscribe to receive query responses like "a/b/c?".
+    METADATA_REQ = (1 << 2) #: Reserved for metadata requests like "a/b/c%".  Has no effect.
+    METADATA_RSP = (1 << 3) #: Subscribe to receive metadata responses like "a/b/c$".
+    QUERY_REQ = (1 << 4)    #: Reserved for query requests like "a/b/c&".  Has no effect.
+    QUERY_RSP = (1 << 5)    #: Reserved for query responses like "a/b/c?".  Has no effect.
     RETURN_CODE = (1 << 6)  #: Subscribe to receive return code messages like "a/b/c#".
 
 
@@ -1318,20 +1323,24 @@ cdef class Driver:
         :param self: The driver instance.
         :param topic: Subscribe to this topic string.
         :param flags: The flags or list of flags for this subscription.
-            The flags can be int32 jsdrv_subscribe_flag_e or string
-            mnemonics, which are:
+            Each flag can be an int :class:`SubscribeFlags` bitmap
+            (jsdrv_subscribe_flag_e) or a string mnemonic.  The values
+            in a list are combined.  None, 0 and an empty list all
+            give "pub_retain", the common default.  The string
+            mnemonics are:
 
             - pub: Subscribe to normal values
             - pub_retain: Subscribe to normal values and immediately publish
               all matching retained values.  With timeout, this function does
               not return successfully until all retained values have been
               published.
-            - metadata_req: Subscribe to metadata requests (not normally useful).
+            - metadata_req: Reserved.  Has no effect.
             - metadata_rsp: Subscribe to metadata updates.
             - metadata_rsp_retain: Subscribe to metadata updates and immediately
               publish all matching retained metadata values.
-            - query_req: Subscribe to all query requests (not normally useful).
-            - query_rsp: Subscribe to all query responses.
+            - metadata: Same as metadata_rsp_retain.
+            - query_req: Reserved.  Has no effect.
+            - query_rsp: Reserved.  Has no effect.
             - return_code: Subscribe to all return code responses.
 
         :param fn: The function called as fn(topic, value) on each
@@ -1362,13 +1371,16 @@ cdef class Driver:
         cdef void * fn_ptr = <void *> fn
         cdef c_jsdrv.jsdrv_context_s * context = self._context_get()
 
-        if isinstance(flags, str):
-            c_flags = _SUBSCRIBE_FLAG_LOOKUP[flags.lower()]
-        elif isinstance(flags, (list, tuple)) and isinstance(flags[0], str):
-            for f in flags:
+        if not isinstance(flags, (list, tuple)):
+            flags = [flags]
+        for f in flags:
+            if f is None:
+                c_flags |= _SUBSCRIBE_FLAG_LOOKUP[None]
+            elif isinstance(f, str):
                 c_flags |= _SUBSCRIBE_FLAG_LOOKUP[f.lower()]
-        else:
-            c_flags = <int32_t> int(flags)
+            else:
+                c_flags |= <int32_t> int(f)
+        # jsdrv_subscribe treats 0 as PUB | RETAIN
         self._subscribers.append((topic, fn))
         with nogil:
             rc = c_jsdrv.jsdrv_subscribe(context, <char *> &topic_str[0], c_flags, _on_cmd_publish_cbk, fn_ptr, timeout_ms)

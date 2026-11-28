@@ -220,13 +220,13 @@ cdef extern from "jsdrv.h":
         jsdrv_buffer_info_s info
         uint64_t data[0]
     enum jsdrv_subscribe_flag_e:
-        JSDRV_SFLAG_NONE = 0                    # No flags (always 0).
-        JSDRV_SFLAG_RETAIN = (1 << 0)           # Immediately forward retained PUB and/or METADATA, depending upon JSDRV_PUBSUB_SFLAG_PUB and JSDRV_PUBSUB_SFLAG_METADATA_RSP.
-        JSDRV_SFLAG_PUB = (1 << 1)              # Do not receive normal topic publish.
-        JSDRV_SFLAG_METADATA_REQ = (1 << 2)     # Subscribe to receive metadata requests like "$" and "a/b/$".
-        JSDRV_SFLAG_METADATA_RSP = (1 << 3)     # Subscribe to receive metadata responses like "a/b/c$.
-        JSDRV_SFLAG_QUERY_REQ = (1 << 4)        # Subscribe to receive query requests like "?" and "a/b/?".
-        JSDRV_SFLAG_QUERY_RSP = (1 << 5)        # Subscribe to receive query responses like "a/b/c?".
+        JSDRV_SFLAG_NONE = 0                    # No flags (always 0).  jsdrv_subscribe() treats 0 as (JSDRV_SFLAG_PUB | JSDRV_SFLAG_RETAIN).
+        JSDRV_SFLAG_RETAIN = (1 << 0)           # Immediately forward retained PUB and/or METADATA, depending upon JSDRV_SFLAG_PUB and JSDRV_SFLAG_METADATA_RSP.
+        JSDRV_SFLAG_PUB = (1 << 1)              # Receive normal topic publish.
+        JSDRV_SFLAG_METADATA_REQ = (1 << 2)     # Reserved for metadata requests like "a/b/c%".  Has no effect: the driver never forwards requests.
+        JSDRV_SFLAG_METADATA_RSP = (1 << 3)     # Subscribe to receive metadata responses like "a/b/c$".
+        JSDRV_SFLAG_QUERY_REQ = (1 << 4)        # Reserved for query requests like "a/b/c&".  Has no effect: the driver never forwards requests.
+        JSDRV_SFLAG_QUERY_RSP = (1 << 5)        # Reserved for query responses like "a/b/c?".  Has no effect: jsdrv_query() returns the value directly.
         JSDRV_SFLAG_RETURN_CODE = (1 << 6)      # Subscribe to receive return code messages like "a/b/c#".
     enum jsdrv_device_open_mode_e:
         JSDRV_DEVICE_OPEN_MODE_DEFAULTS = 0

@@ -130,6 +130,11 @@ Each stage builds, passes all tests, and is reviewable on its own.
 
 ### Stage 2: deprecate the flags and suffixes
 
+Done in 2.5.9, comments only: the suffix table, the suffix defines and
+the flag comments in `jsdrv.h`, `c_jsdrv.pxd` and `binding.pyx` now say
+what the code does (reserved, no effect).  The deprecation marks and
+warnings below remain.
+
 - `include/jsdrv.h`: mark `JSDRV_SFLAG_METADATA_REQ`, `QUERY_REQ`,
   `QUERY_RSP`, `JSDRV_TOPIC_SUFFIX_QUERY_REQ` and `QUERY_RSP` (and
   `METADATA_REQ` if removed) as deprecated and reserved.  Fix the suffix
