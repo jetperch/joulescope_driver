@@ -31,6 +31,7 @@ Table of Contents
     readme.md
     getting_started.md
     streaming_topics.md
+    usb_buffering.md
     c_api
     py_api
     js110_topics

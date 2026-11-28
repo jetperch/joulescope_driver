@@ -48,7 +48,9 @@
 #define CONTROL_TIMEOUT_MS              (1000)
 #define BULK_IN_FRAME_LENGTH            (512)
 #define BULK_IN_TRANSFER_SIZE           (64 * BULK_IN_FRAME_LENGTH)
-#define BULK_IN_TRANSFER_OUTSTANDING    (4)
+// Queued transfers absorb host scheduling delays: 32 x 32 KiB holds about
+// 130 ms at the 8.1 MB/s full-rate stream.  See doc/usb_buffering.md.
+#define BULK_IN_TRANSFER_OUTSTANDING    (32)
 
 // A host sleep/resume fails the in-flight bulk IN reads, and so does a device
 // removal.  The completion error code cannot reliably tell them apart, so the

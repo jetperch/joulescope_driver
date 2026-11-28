@@ -23,8 +23,16 @@ This file contains the list of changes made to the Joulescope driver.
 
 ## 2.5.9
 
-2026 Nov 27
+2026 Nov 28
 
+* Increased the queued USB bulk IN transfers from 4 to 32 on Windows and
+  from 16 to 32 on Linux and macOS.  Each instrument now has about 130 ms of
+  host-side buffer at its full rate, up from 16 ms on Windows.  Windows hosts
+  paused for 20 to 30 ms during 12-hour full-rate captures, which dropped
+  samples on every connected instrument.  The transfer size stays 32 KiB,
+  which keeps the data latency near 3 ms.  The new doc/usb_buffering.md
+  describes the buffering, the measurements behind these sizes, and the Linux
+  usbfs memory limit.
 * Documented the Python API for code written by people and LLM agents:
   the subscribe callback fn(topic, value) and the thread that calls it, the
   Python types that publish accepts and query returns, full topics for

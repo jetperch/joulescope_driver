@@ -50,10 +50,9 @@
 #define BULK_IN_TIMEOUT_MS              (0U)    // no timeout
 #define BULK_IN_FRAME_LENGTH            (512U)
 #define BULK_IN_TRANSFER_SIZE           (64U * BULK_IN_FRAME_LENGTH)
-// Queued transfers absorb host scheduling delays.  A device streams about
-// 8 MB/s, so 16 x 32 KiB holds about 64 ms.  macOS background bursts delayed
-// this thread by 17-19 ms, beyond the 16 ms that 4 transfers held.
-#define BULK_IN_TRANSFER_OUTSTANDING    (16U)
+// Queued transfers absorb host scheduling delays: 32 x 32 KiB holds about
+// 130 ms at the 8.1 MB/s full-rate stream.  See doc/usb_buffering.md.
+#define BULK_IN_TRANSFER_OUTSTANDING    (32U)
 #define ENDPOINT_COUNT                  (256U)
 #define CLOSE_TIMEOUT_MS                (2000U)
 
