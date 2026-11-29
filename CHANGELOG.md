@@ -21,6 +21,16 @@
 This file contains the list of changes made to the Joulescope driver.
 
 
+## 2.5.10
+
+2026 Nov 29
+
+* Added a fuzz step that changes the current range mode (auto, manual, off)
+  while streaming.  The existing sample_id continuity check then catches any
+  jump, such as the 2022 JS220 FPGA jump after s/i/range/mode=auto.  It did
+  not reproduce on JS220 FW 1.3.0 / FPGA 1.3.3 in 10 minutes of fuzzing.
+
+
 ## 2.5.9
 
 2026 Nov 28

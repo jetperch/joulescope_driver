@@ -591,6 +591,16 @@ static int32_t t_stream_stop(struct app_s * self) {
     return 0;
 }
 
+// Change the current range mode while streaming: the JS220 FPGA once
+// jumped sample_id after s/i/range/mode=auto (2022 issue).  The JS220 and
+// JS320 both accept these option names.
+static int32_t t_range_mode(struct app_s * self) {
+    const char * modes[] = {"auto", "manual", "off"};
+    const char * mode = modes[random_range_u32(0, ARRAY_SIZE(modes))];
+    ROE(publish_device(self, "s/i/range/mode", &jsdrv_union_str(mode), JSDRV_TIMEOUT_MS_DEFAULT));
+    return 0;
+}
+
 static void on_info(void * user_data, const char * topic, const struct jsdrv_union_s * value) {
     struct jsdrv_buffer_info_s * info = (struct jsdrv_buffer_info_s *) user_data;
     (void) topic;
@@ -689,6 +699,7 @@ struct state_s states[] = {
             {
                     {10, "buffer", t_buffer_start},
                     {10, "stop", t_stream_stop},
+                    {20, "range_mode", t_range_mode},
                     {60, "wait", t_wait},
                     TRANSITION_END,
             }
