@@ -17,7 +17,7 @@
 
 # Deduplicate the jsdrv and minibitty example helpers
 
-**Status**: proposed, not started.  Re-checked 2026-11-19:
+**Status**: proposed, not started.  Re-checked 2026-11-29:
 `log_level_cvt` now has a third copy in `example/fuzz.c`.
 **Created**: 2026-10-06
 

@@ -76,8 +76,12 @@ Unsigned Windows outputs of `.github/workflows/packaging.yml`:
    Verify the installed `.pyd` signature and an import on a machine with
    Smart App Control enforcing.
 4. **pyjoulescope_ui** uses the action instead of `azure_sign()`.
-5. **Other repos with Windows tools**, such as pyminibitty, if any ship
-   executables.  To be listed after stage 3.
+5. **Other repos with Windows tools.**  Listed 2026-11-29 from each
+   `packaging.yml`; none signs yet:
+   - `jls`: `jls.exe` (static build) and the cibuildwheel `.pyd`.
+   - `pyjoulescope`: the cibuildwheel `.pyd`.
+   - `joulescope_event_analyzer` and `usb_insight_hub` build pure
+     Python wheels, so they need nothing.
 
 ## Interim
 

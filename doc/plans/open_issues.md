@@ -31,7 +31,9 @@ archived in `completed/`:
 
 Every item below was checked against the code on 2026-10-06.  Locations
 are current as of that date, except section 2, which was re-checked on
-2026-11-19 (jsdrv 2.5.7).  Follow CLAUDE.md for each item: write a
+2026-11-19 (jsdrv 2.5.7).  Re-checked 2026-11-29 (jsdrv 2.5.10): no
+item landed since 2026-11-19; some line numbers have drifted.
+Follow CLAUDE.md for each item: write a
 mini-plan for anything larger than a local fix, and add tests.  Mark
 items `[x]` as they land, with the commit.
 
@@ -70,7 +72,8 @@ mini-plan first.
       `s/uart/!data` (JS320) and `s/uart/0/!data` (JS220).
 - [ ] Metadata `range` and the `ro` flag are parsed (`src/meta.c:282-331`)
       but not enforced.  `JSDRV_META_FLAG_RO` only filters the DEFAULTS
-      push in `mb_device.c:809`; host writes to read-only topics pass.
+      push (`jsdrv_meta_is_settable`, used by `js220_usb.c` and
+      `mb_device.c`); host writes to read-only topics pass.
 - [ ] JS110 backports in `js110_usb.c`: `h/fp` (20 Hz hardcoded, :1373),
       firmware and hardware versions (`JS110_HOST_USB_REQUEST_INFO` todo,
       :1198), `h/filter`, `h/!reset`, `h/i_scale`, `h/v_scale`.  The

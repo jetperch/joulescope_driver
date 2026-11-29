@@ -16,7 +16,8 @@
 -->
 # Upper-level device thread loop deduplication
 
-**Status**: proposed
+**Status**: proposed, not started.  Re-checked 2026-11-29: each driver
+still has its own loop.
 **Created**: 2026-10-08
 
 ## Context

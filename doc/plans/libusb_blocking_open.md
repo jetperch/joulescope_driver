@@ -17,6 +17,10 @@
 
 # libusb backend: blocking device open starves other streams
 
+**Status**: proposed, not started.  2.5.9 raised the queued bulk IN
+transfers to 32 (about 130 ms, `doc/usb_buffering.md`), which absorbs
+the 52 ms open but not the 630 ms first open.  Steps 1-3 remain.
+
 Opening one device stalls the bulk IN streams of every other open device.  The libusb backend
 (macOS and Linux) runs the whole device open on its single backend thread, and that same thread
 resubmits every device's bulk IN transfers from `on_bulk_in_done()`.  While an open step blocks,
@@ -40,7 +44,8 @@ Measured on ci_mac (macOS 27.2.1, Apple silicon) on 2026-11-20 with timing aroun
 
 The first JS110 open after a power cycle dropped 550-570 ms of data on both the JS220 and the
 JS320, every time.  With 16 queued transfers (about 64 ms), the 52 ms case leaves little margin;
-with the earlier 4 (about 16 ms), every JS110 open during streaming dropped data.  The 630 ms
+with the earlier 4 (about 16 ms), every JS110 open during streaming dropped data.  Since
+2.5.9 every backend queues 32 (about 130 ms).  The 630 ms
 case also opens the device after `libusb_set_configuration()`, which itself is fast.
 
 Skipping `set_interface_alt_setting` after `set_configuration` is not an option: the JS220 then

@@ -17,7 +17,9 @@
 
 # Pubsub API: request suffixes and subscribe flags
 
-**Status**: proposed (needs a decision)
+**Status**: proposed (needs a decision).  Re-checked 2026-11-29: Stage 2
+comments done in 2.5.9; Stage 1 not started (`publish_normal` still
+accepts `%`, `&` and `?` topics).
 **Created**: 2026-10-06
 
 ## Context
@@ -47,18 +49,16 @@ Host pubsub (`include/jsdrv.h`, `src/pubsub.c`, `src/topic.c`):
 - A publish to `a/b%`, `a/b&` or `a/b?` goes through `publish_normal`
   and creates a junk topic node named `b%`, `b&` or `b?`.
 - `JSDRV_SFLAG_METADATA_REQ`, `QUERY_REQ` and `QUERY_RSP`
-  (`jsdrv.h:578-584`) have no effect: `publish()` (`pubsub.c:505-521`)
-  only delivers RETURN_CODE, METADATA_RSP and PUB.
-- The doc comments disagree.  `jsdrv.h:577,581` give the examples `"$"`
-  and `"?"` for the request flags (the JS220 wire characters), while
-  `jsdrv.h:92-97` and the Python `SubscribeFlags` docstrings say `%` and
-  `&`.
+  (`jsdrv.h:607-613` in 2.5.10) have no effect: `publish()`
+  (`pubsub.c:505-521`) only delivers RETURN_CODE, METADATA_RSP and PUB.
+- The doc comments disagreed (`"$"` and `"?"` in the flag comments,
+  `%` and `&` elsewhere).  Fixed in 2.5.9 (663062d): all say `%`, `&`
+  and `?`, reserved, with no effect.
 - Python exposes the flags as `SubscribeFlags.METADATA_REQ`, `QUERY_REQ`
   and `QUERY_RSP` (`binding.pyx:723-732`), the string names
   `'metadata_req'`, `'query_req'` and `'query_rsp'` for `subscribe()`
   (`binding.pyx:735-746`), and the enum in `c_jsdrv.pxd:224-227`.  The
-  `SubscribeFlags.PUB` docstring says "Do not receive" but means
-  "Receive".
+  `SubscribeFlags.PUB` docstring said "Do not receive"; fixed in 2.5.9.
 
 Device protocols, which are separate from these constants:
 
@@ -130,8 +130,8 @@ Each stage builds, passes all tests, and is reviewable on its own.
 
 ### Stage 2: deprecate the flags and suffixes
 
-Done in 2.5.9, comments only: the suffix table, the suffix defines and
-the flag comments in `jsdrv.h`, `c_jsdrv.pxd` and `binding.pyx` now say
+Done in 2.5.9 (663062d), comments only: the suffix table, the suffix
+defines and the flag comments in `jsdrv.h`, `c_jsdrv.pxd` and `binding.pyx` now say
 what the code does (reserved, no effect).  The deprecation marks and
 warnings below remain.
 

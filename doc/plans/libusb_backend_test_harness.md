@@ -17,6 +17,9 @@
 
 # libusb backend test harness
 
+**Status**: proposed, not started.  Re-checked 2026-11-29: no seam or
+test exists.
+
 `src/backend/libusb/backend.c` has no host test coverage.  It calls `libusb_*` directly, so every
 defect in it must be found on hardware.  The bulk IN suspend/resume recovery added 2026-07-10 is
 the third behavior in this file whose only proof is a bench capture.

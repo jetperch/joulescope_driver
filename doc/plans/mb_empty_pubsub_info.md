@@ -61,7 +61,7 @@ adapter firmware is the likely cause.
    against `_jsdrv_union_to_py` and add MB_STDMSG_PUBSUB_INFO decoding.
    Confirmed 2026-11-19: `mb/stdmsg.h` defines `version` as a
    little-endian `uint16_t` major.minor, so the major is `bin[1]`, but
-   `binding.pyx:513-514` reads `bin[0]` as major and `bin[1]` as minor
+   `binding.pyx:529-530` (2.5.10) reads `bin[0]` as major and `bin[1]` as minor
    (swapped).  The binding also exposes no `type` field; it only checks
    `bin[2]` for `MB_STDMSG_COMM_STATS`.
 

@@ -17,6 +17,9 @@
 
 # Plan: `joulescope-data` skill — capture, analyze, compare JLS traces
 
+**Status**: approved, not started.  Re-checked 2026-11-29: no
+`jls_analysis.py`, `summarize` or `compare` entry point, or skill.
+
 ## Context
 
 Matt wants a Claude Code skill covering the pyjoulescope_driver + pyjls workflow:

@@ -16,6 +16,10 @@
 -->
 # Move the live device tests out of the Python unit tests
 
+**Status**: proposed, not started.  Re-checked 2026-11-29:
+`TestLiveDevice` is still in `test_driver_context.py`, skipped only when
+no device is connected.
+
 `pyjoulescope_driver/test/test_driver_context.py::TestLiveDevice` opens the
 first connected Joulescope whenever one is connected.  The unit tests
 therefore depend on the bench: when another program holds that instrument,

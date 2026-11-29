@@ -16,7 +16,7 @@
 -->
 # Compiler-checked log format strings
 
-**Status**: proposed, not started.  Re-checked 2026-11-19 (jsdrv 2.5.7):
+**Status**: proposed, not started.  Re-checked 2026-11-29 (jsdrv 2.5.10):
 `JSDRV_PRINTF_FORMAT` in `cmacro_inc.h` is still hard-coded to `(1, 2)`
 and unused, and `tmap.c:145` still logs a `double` with `PRIu64`.
 **Created**: 2026-10-08

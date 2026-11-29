@@ -17,6 +17,9 @@
 
 # Deduplicate MiniBitty memory-transaction handling into mb_device
 
+**Status**: proposed, not started.  Re-checked 2026-11-29: the
+hand-rolled `payload[24]` is still in `mb_device.c`.
+
 ## Context
 
 The MiniBitty memory protocol (`MB_STDMSG_MEM` / `struct mb_stdmsg_mem_s`,
